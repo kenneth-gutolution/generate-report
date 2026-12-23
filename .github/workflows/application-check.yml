@@ -1,0 +1,29 @@
+name: Application verification (fork only)
+on:
+  push:
+    branches: ["ci/pr43-review-20261223151722"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Format sources
+        run: cargo fmt --all
+      - name: Run application tests
+        run: cargo test --locked --all-targets
+      - name: Build Windows release
+        run: cargo build --locked --release
+      - uses: actions/upload-artifact@v6
+        with:
+          name: generate-report-windows
+          path: target/release/generate-report.exe
